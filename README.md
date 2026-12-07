@@ -28,6 +28,33 @@ Calm Sky is available for manual installation.
 
 For a similar layout, set the text size to 16 px and turn off **Translucent window** in Appearance. On macOS, use the hidden window frame. The screenshot also has the ribbon hidden. These are Obsidian settings, so you can choose what works for you.
 
+## Install with an AI agent
+
+Give an agent access to your vault and send it this request. Replace the path with your vault's actual path.
+
+```text
+Install the Calm Sky Obsidian theme from
+https://github.com/heureux831/calm-sky-obsidian
+into my vault at <path-to-your-vault>. Follow AGENTS.md in the repository.
+Select the theme and light mode, match the recommended screenshot settings,
+and verify the result if you can access the Obsidian window.
+```
+
+If you prefer to keep your existing font size or window layout, add that preference to the request. The [Agent guide](AGENTS.md) explains installation, configuration, and verification.
+
+### 让 Agent 帮你安装
+
+将下面的路径替换为自己的 Obsidian vault 路径，然后发给 Agent。
+
+```text
+请从 https://github.com/heureux831/calm-sky-obsidian
+安装 Calm Sky 主题到我的 Obsidian vault：<你的 vault 路径>。
+请阅读仓库中的 AGENTS.md，启用主题和浅色模式，按推荐配置调整界面，
+并在可以访问 Obsidian 窗口时验证效果。
+```
+
+如果希望保留当前字号或窗口布局，也可以在请求中说明。
+
 ## Try the example vault
 
 The [example-vault](example-vault/) folder contains fictional sample notes used to demonstrate the theme. Open it as a separate vault, install the theme in that vault using the steps above, and open **Notes → A clearer workspace** or **Notes → Design details**.
