@@ -27,6 +27,8 @@ The screenshots were taken in Obsidian desktop on macOS. The following settings 
 
 The theme draws blue folder icons without a community plugin. If an icon plugin is already active, check the folder icons for duplication and preserve intentional custom icons.
 
+The theme also styles note content (tables, headings, blockquotes, callouts). If the vault has CSS snippets that restyle the same elements, mention possible overlap to the user; disable a snippet only with their agreement.
+
 ## Verify and report
 
 - Confirm the installed `manifest.json` names the theme `Calm Sky`, and that both theme files exist.

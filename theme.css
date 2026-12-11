@@ -2208,3 +2208,906 @@ body.theme-light .nav-folder-title > .iconic-icon > svg:is(.lucide-folder, .luci
 body.theme-light .nav-folder-title > .iconic-icon > svg:is(.lucide-folder, .lucide-folder-closed, .lucide-folder-open) > * {
   visibility: hidden;
 }
+
+/* ==========================================================================
+   Calm Sky content styling — 正文内容排版（表格、标题、引用、Callout 等）
+   Works in reading view and live preview, light and dark mode.
+   Matches the light palette above (#FDFDFB page + #155D9E accent).
+   Optional: the Style Settings plugin exposes palette and detail toggles below;
+   without it the default Ocean Blue look applies.
+   ========================================================================== */
+
+/* @settings
+name: Calm Sky 正文样式 (Content Style)
+id: page-content-style
+settings:
+    -
+        id: ps-color-scheme
+        title: 主色调方案
+        description: 选择表格表头、标题装饰、引用块等元素的统一主色调
+        type: class-select
+        allowEmpty: false
+        default: ps-palette-blue
+        options:
+            -
+                label: 靛海蓝 (Ocean Blue · 默认)
+                value: ps-palette-blue
+            -
+                label: 极光青 (Nord Teal)
+                value: ps-palette-teal
+            -
+                label: 鸢尾紫 (Iris Purple)
+                value: ps-palette-purple
+            -
+                label: 暖琥珀 (Warm Amber)
+                value: ps-palette-amber
+            -
+                label: 雾玫瑰 (Misty Rose)
+                value: ps-palette-rose
+    -
+        id: ps-table-solid-header
+        title: 表格使用高对比实色表头
+        description: 开启后表格表头使用饱满主色填充与白色文字；关闭则为柔和渐变色底
+        type: class-toggle
+        default: false
+    -
+        id: ps-table-no-stripe
+        title: 关闭表格隔行斑马纹
+        description: 开启后表格数据行保持统一背景，仅保留悬停高亮
+        type: class-toggle
+        default: false
+    -
+        id: ps-heading-minimal
+        title: 极简标题模式
+        description: 开启后取消二级标题的柔和底色带，仅保留左侧色条
+        type: class-toggle
+        default: false
+    -
+        id: ps-math-no-card
+        title: 关闭公式块卡片样式
+        description: 开启后独立 LaTeX 公式块恢复为无边框透明样式
+        type: class-toggle
+        default: false
+*/
+
+/* ==========================================================================
+   1. 设计变量与配色系统 (Design Tokens)
+   ========================================================================== */
+
+body {
+  /* 圆角与舒适阅读节奏 */
+  --ps-radius-s: 6px;
+  --ps-radius-m: 10px;
+  --ps-radius-l: 12px;
+  --line-height-normal: 1.68;
+}
+
+/* --- 浅色模式色彩令牌（匹配 #FDFDFB + #155D9E + #d8e7f6） --- */
+.theme-light {
+  --ps-accent: #155d9e;
+  --ps-accent-rgb: 21, 93, 158;
+  --ps-accent-2: #2a8c94;
+  --ps-accent-2-rgb: 42, 140, 148;
+
+  --ps-surface-subtle: #f5f8fb;
+  --ps-surface-card: #f7fafd;
+  --ps-border-subtle: rgba(21, 51, 84, 0.11);
+  --ps-border-accent: rgba(var(--ps-accent-rgb), 0.34);
+
+  /* 表格 */
+  --ps-table-bg: #ffffff;
+  --ps-table-border: rgba(var(--ps-accent-rgb), 0.24);
+  --ps-table-cell-border: rgba(21, 51, 84, 0.09);
+  --ps-table-header-base: #eef5fc;
+  --ps-table-header-bg-top: rgba(var(--ps-accent-rgb), 0.14);
+  --ps-table-header-bg-bottom: rgba(var(--ps-accent-rgb), 0.08);
+  --ps-table-header-text: #143656;
+  --ps-table-header-border: rgba(var(--ps-accent-rgb), 0.38);
+  --ps-table-stripe-bg: rgba(var(--ps-accent-rgb), 0.032);
+  --ps-table-hover-bg: rgba(var(--ps-accent-rgb), 0.075);
+
+  /* 标题 */
+  --ps-h1-color: #132538;
+  --ps-h2-color: #16324d;
+  --ps-h2-bg-start: rgba(var(--ps-accent-rgb), 0.11);
+  --ps-h2-bg-mid: rgba(var(--ps-accent-rgb), 0.035);
+  --ps-h3-color: var(--ps-accent);
+  --ps-h4-color: #9e5a0c;
+  --ps-h5-color: #6d3fb5;
+
+  /* 引用块 */
+  --ps-quote-bg: rgba(var(--ps-accent-rgb), 0.055);
+  --ps-quote-border-subtle: rgba(var(--ps-accent-rgb), 0.16);
+  --ps-quote-accent: var(--ps-accent);
+  --ps-quote-text: #344454;
+  --blockquote-border-color: var(--ps-accent);
+  --blockquote-border-thickness: 3.5px;
+
+  /* Callout */
+  --ps-callout-body-bg: #fbfdff;
+
+  /* 行内代码 */
+  --ps-inline-code-bg: rgba(var(--ps-accent-rgb), 0.085);
+  --ps-inline-code-border: rgba(var(--ps-accent-rgb), 0.18);
+  --ps-inline-code-text: #154e86;
+
+  /* 高亮 */
+  --ps-mark-bg: rgba(255, 214, 102, 0.44);
+  --ps-mark-text: #2a2007;
+  --ps-mark-border: rgba(217, 155, 20, 0.48);
+
+  /* 阴影 */
+  --ps-shadow-sm: 0 2px 8px rgba(18, 42, 68, 0.05);
+  --ps-shadow-md: 0 6px 20px rgba(18, 42, 68, 0.08);
+}
+
+/* --- 深色模式色彩令牌 --- */
+.theme-dark {
+  --ps-accent: #6098e2;
+  --ps-accent-rgb: 96, 152, 226;
+  --ps-accent-2: #3eb4bf;
+  --ps-accent-2-rgb: 62, 180, 191;
+
+  --ps-surface-subtle: rgba(255, 255, 255, 0.03);
+  --ps-surface-card: rgba(34, 40, 49, 0.72);
+  --ps-border-subtle: rgba(255, 255, 255, 0.09);
+  --ps-border-accent: rgba(var(--ps-accent-rgb), 0.36);
+
+  /* 表格 */
+  --ps-table-bg: rgba(255, 255, 255, 0.015);
+  --ps-table-border: rgba(var(--ps-accent-rgb), 0.24);
+  --ps-table-cell-border: rgba(255, 255, 255, 0.075);
+  --ps-table-header-base: #1f2630;
+  --ps-table-header-bg-top: rgba(var(--ps-accent-rgb), 0.30);
+  --ps-table-header-bg-bottom: rgba(var(--ps-accent-rgb), 0.20);
+  --ps-table-header-text: #eef5ff;
+  --ps-table-header-border: rgba(var(--ps-accent-rgb), 0.55);
+  --ps-table-stripe-bg: rgba(var(--ps-accent-rgb), 0.045);
+  --ps-table-hover-bg: rgba(var(--ps-accent-rgb), 0.11);
+
+  /* 标题 */
+  --ps-h1-color: #eef3f9;
+  --ps-h2-color: #e6eef8;
+  --ps-h2-bg-start: rgba(var(--ps-accent-rgb), 0.15);
+  --ps-h2-bg-mid: rgba(var(--ps-accent-rgb), 0.05);
+  --ps-h3-color: var(--ps-accent);
+  --ps-h4-color: #e5c07b;
+  --ps-h5-color: #c69ae8;
+
+  /* 引用块 */
+  --ps-quote-bg: rgba(var(--ps-accent-rgb), 0.075);
+  --ps-quote-border-subtle: rgba(var(--ps-accent-rgb), 0.16);
+  --ps-quote-accent: var(--ps-accent);
+  --ps-quote-text: #c9d5e3;
+  --blockquote-border-color: var(--ps-accent);
+  --blockquote-border-thickness: 3.5px;
+
+  /* Callout */
+  --ps-callout-body-bg: rgba(28, 34, 42, 0.82);
+
+  /* 行内代码 */
+  --ps-inline-code-bg: rgba(var(--ps-accent-rgb), 0.13);
+  --ps-inline-code-border: rgba(var(--ps-accent-rgb), 0.24);
+  --ps-inline-code-text: #9ec5ff;
+
+  /* 高亮 */
+  --ps-mark-bg: rgba(235, 203, 139, 0.26);
+  --ps-mark-text: #fff3d6;
+  --ps-mark-border: rgba(235, 203, 139, 0.45);
+
+  /* 阴影 */
+  --ps-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.22);
+  --ps-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.28);
+}
+
+/* 可选配色方案（通过 Style Settings 切换） */
+.theme-light.ps-palette-teal {
+  --ps-accent: #1d7f88;
+  --ps-accent-rgb: 29, 127, 136;
+  --ps-table-header-base: #ecf7f8;
+  --ps-table-header-text: #134449;
+  --ps-inline-code-text: #176269;
+}
+
+.theme-dark.ps-palette-teal {
+  --ps-accent: #3eb4bf;
+  --ps-accent-rgb: 62, 180, 191;
+}
+
+.theme-light.ps-palette-purple {
+  --ps-accent: #6b4fc7;
+  --ps-accent-rgb: 107, 79, 199;
+  --ps-table-header-base: #f4f1fc;
+  --ps-table-header-text: #35216e;
+  --ps-inline-code-text: #563aa8;
+}
+
+.theme-dark.ps-palette-purple {
+  --ps-accent: #9b87f5;
+  --ps-accent-rgb: 155, 135, 245;
+}
+
+.theme-light.ps-palette-amber {
+  --ps-accent: #b87314;
+  --ps-accent-rgb: 184, 115, 20;
+  --ps-table-header-base: #fdf6ea;
+  --ps-table-header-text: #5c3807;
+  --ps-inline-code-text: #8f560b;
+}
+
+.theme-dark.ps-palette-amber {
+  --ps-accent: #e5a955;
+  --ps-accent-rgb: 229, 169, 85;
+}
+
+.theme-light.ps-palette-rose {
+  --ps-accent: #be4771;
+  --ps-accent-rgb: 190, 71, 113;
+  --ps-table-header-base: #fdf1f5;
+  --ps-table-header-text: #631d37;
+  --ps-inline-code-text: #9a3357;
+}
+
+.theme-dark.ps-palette-rose {
+  --ps-accent: #e57399;
+  --ps-accent-rgb: 229, 115, 153;
+}
+
+/* ==========================================================================
+   2. 表格美化 (Tables & Dataview — 有色表头 / 圆角边框 / 斑马纹 / 悬停高亮)
+   ========================================================================== */
+
+.markdown-preview-view .el-table {
+  margin: 16px 0;
+}
+
+.markdown-source-view.mod-cm6 .cm-table-widget .table-wrapper {
+  overflow: visible !important;
+  max-height: none !important;
+  height: auto !important;
+}
+
+.markdown-rendered table,
+.markdown-preview-view table,
+.markdown-source-view.mod-cm6 .cm-table-widget table,
+.dataview.table-view-table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  background-color: var(--ps-table-bg);
+  border: 1px solid var(--ps-table-border) !important;
+  border-radius: var(--ps-radius-m);
+  box-shadow: var(--ps-shadow-sm);
+  font-size: 0.94em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 表格表头：精致有色渐变底 */
+.markdown-rendered thead th,
+.markdown-preview-view thead th,
+.markdown-source-view.mod-cm6 .cm-table-widget thead th,
+.dataview.table-view-table thead th {
+  background-color: var(--ps-table-header-base) !important;
+  background-image: linear-gradient(
+    180deg,
+    var(--ps-table-header-bg-top) 0%,
+    var(--ps-table-header-bg-bottom) 100%
+  ) !important;
+  color: var(--ps-table-header-text) !important;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  border: none !important;
+  border-right: 1px solid var(--ps-table-border) !important;
+  border-bottom: 2px solid var(--ps-table-header-border) !important;
+  vertical-align: middle;
+}
+
+.markdown-rendered thead th:last-child,
+.markdown-preview-view thead th:last-child,
+.markdown-source-view.mod-cm6 .cm-table-widget thead th:last-child,
+.dataview.table-view-table thead th:last-child {
+  border-right: none !important;
+}
+
+/* 可选：高对比实色表头 */
+body.ps-table-solid-header .markdown-rendered thead th,
+body.ps-table-solid-header .markdown-preview-view thead th,
+body.ps-table-solid-header .markdown-source-view.mod-cm6 .cm-table-widget thead th,
+body.ps-table-solid-header .dataview.table-view-table thead th {
+  background-color: var(--ps-accent) !important;
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(0, 0, 0, 0.06) 100%
+  ) !important;
+  color: #ffffff !important;
+  border-right-color: rgba(255, 255, 255, 0.22) !important;
+  border-bottom-color: rgba(0, 0, 0, 0.16) !important;
+}
+
+body.ps-table-solid-header .markdown-rendered thead th strong,
+body.ps-table-solid-header .markdown-preview-view thead th strong,
+body.ps-table-solid-header .markdown-source-view.mod-cm6 .cm-table-widget thead th strong,
+body.ps-table-solid-header .markdown-rendered thead th a,
+body.ps-table-solid-header .markdown-preview-view thead th a,
+body.ps-table-solid-header .markdown-rendered thead th code,
+body.ps-table-solid-header .markdown-preview-view thead th code,
+body.ps-table-solid-header .markdown-source-view.mod-cm6 .cm-table-widget thead th .cm-inline-code {
+  color: #ffffff !important;
+}
+
+/* 表格外围四角圆角（不裁剪 Live Preview 的行列加号/拖拽控件） */
+.markdown-rendered thead tr:first-child th:first-child,
+.markdown-preview-view thead tr:first-child th:first-child,
+.markdown-source-view.mod-cm6 .cm-table-widget thead tr:first-child th:first-child,
+.dataview.table-view-table thead tr:first-child th:first-child {
+  border-top-left-radius: calc(var(--ps-radius-m) - 1px);
+}
+
+.markdown-rendered thead tr:first-child th:last-child,
+.markdown-preview-view thead tr:first-child th:last-child,
+.markdown-source-view.mod-cm6 .cm-table-widget thead tr:first-child th:last-child,
+.dataview.table-view-table thead tr:first-child th:last-child {
+  border-top-right-radius: calc(var(--ps-radius-m) - 1px);
+}
+
+.markdown-rendered tbody tr:last-child td:first-child,
+.markdown-preview-view tbody tr:last-child td:first-child,
+.markdown-source-view.mod-cm6 .cm-table-widget tbody tr:last-child td:first-child,
+.dataview.table-view-table tbody tr:last-child td:first-child {
+  border-bottom-left-radius: calc(var(--ps-radius-m) - 1px);
+}
+
+.markdown-rendered tbody tr:last-child td:last-child,
+.markdown-preview-view tbody tr:last-child td:last-child,
+.markdown-source-view.mod-cm6 .cm-table-widget tbody tr:last-child td:last-child,
+.dataview.table-view-table tbody tr:last-child td:last-child {
+  border-bottom-right-radius: calc(var(--ps-radius-m) - 1px);
+}
+
+/* 表格数据单元格 */
+.markdown-rendered tbody td,
+.markdown-preview-view tbody td,
+.markdown-source-view.mod-cm6 .cm-table-widget tbody td,
+.dataview.table-view-table tbody td {
+  border: none !important;
+  border-right: 1px solid var(--ps-table-cell-border) !important;
+  border-bottom: 1px solid var(--ps-table-cell-border) !important;
+  vertical-align: middle;
+  transition: background-color 140ms ease;
+}
+
+.markdown-rendered tbody td:last-child,
+.markdown-preview-view tbody td:last-child,
+.markdown-source-view.mod-cm6 .cm-table-widget tbody td:last-child,
+.dataview.table-view-table tbody td:last-child {
+  border-right: none !important;
+}
+
+.markdown-rendered tbody tr:last-child td,
+.markdown-preview-view tbody tr:last-child td,
+.markdown-source-view.mod-cm6 .cm-table-widget tbody tr:last-child td,
+.dataview.table-view-table tbody tr:last-child td {
+  border-bottom: none !important;
+}
+
+/* 阅读视图与 Dataview 单元格内边距 */
+.markdown-preview-view table thead th,
+.dataview.table-view-table thead th {
+  padding: 10px 15px !important;
+}
+
+.markdown-preview-view table tbody td,
+.dataview.table-view-table tbody td {
+  padding: 9px 15px !important;
+}
+
+/* 实时预览单元格内边距（覆盖 Minimal 对首末列的 padding: 0 重置） */
+.markdown-source-view.mod-cm6 .cm-table-widget thead th .table-cell-wrapper {
+  padding: 10px 14px !important;
+}
+
+.markdown-source-view.mod-cm6 .cm-table-widget tbody td .table-cell-wrapper {
+  padding: 9px 14px !important;
+}
+
+/* 隔行斑马纹 */
+body:not(.ps-table-no-stripe) .markdown-rendered tbody tr:nth-child(even) td,
+body:not(.ps-table-no-stripe) .markdown-preview-view tbody tr:nth-child(even) td,
+body:not(.ps-table-no-stripe) .markdown-source-view.mod-cm6 .cm-table-widget tbody tr:nth-child(even) td,
+body:not(.ps-table-no-stripe) .dataview.table-view-table tbody tr:nth-child(even) td {
+  background-color: var(--ps-table-stripe-bg);
+}
+
+/* 数据行悬停高亮 */
+.markdown-rendered tbody tr:hover td,
+.markdown-preview-view tbody tr:hover td,
+.markdown-source-view.mod-cm6 .cm-table-widget tbody tr:hover td,
+.dataview.table-view-table tbody tr:hover td {
+  background-color: var(--ps-table-hover-bg) !important;
+}
+
+/* 表头中的行内代码柔和适配 */
+.theme-dark .markdown-rendered thead th code,
+.theme-dark .markdown-preview-view thead th code,
+.theme-dark .markdown-source-view.mod-cm6 .cm-table-widget thead th .cm-inline-code,
+body.ps-table-solid-header .markdown-rendered thead th code,
+body.ps-table-solid-header .markdown-preview-view thead th code,
+body.ps-table-solid-header .markdown-source-view.mod-cm6 .cm-table-widget thead th .cm-inline-code {
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+.theme-light:not(.ps-table-solid-header) .markdown-rendered thead th code,
+.theme-light:not(.ps-table-solid-header) .markdown-preview-view thead th code,
+.theme-light:not(.ps-table-solid-header) .markdown-source-view.mod-cm6 .cm-table-widget thead th .cm-inline-code {
+  background-color: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(var(--ps-accent-rgb), 0.26) !important;
+}
+
+/* ==========================================================================
+   3. 标题层级美化 (Inline Title & Headings H1–H5)
+   ========================================================================== */
+
+/* 文档顶部大标题 */
+.inline-title {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  padding-bottom: 0.35em;
+  margin-bottom: 0.75em;
+  border-bottom: 1.5px solid var(--ps-border-subtle);
+}
+
+/* 标题内的加粗文字与行内代码协调继承 */
+.markdown-preview-view:not(.myhome) :is(h1, h2, h3, h4, h5) strong,
+.markdown-rendered:not(.myhome) :is(h1, h2, h3, h4, h5) strong,
+.markdown-source-view.mod-cm6:not(.myhome) .HyperMD-header .cm-strong {
+  color: inherit;
+}
+
+.markdown-preview-view:not(.myhome) :is(h1, h2, h3, h4) code,
+.markdown-rendered:not(.myhome) :is(h1, h2, h3, h4) code,
+.markdown-source-view.mod-cm6:not(.myhome) .HyperMD-header .cm-inline-code {
+  font-size: 0.86em;
+  font-weight: 500;
+}
+
+/* H1：精致底部主色强调线 */
+.markdown-preview-view:not(.myhome) h1,
+.markdown-rendered:not(.myhome) h1,
+.markdown-source-view.mod-cm6:not(.myhome) .HyperMD-header.HyperMD-header-1.cm-line {
+  color: var(--ps-h1-color);
+  font-weight: 700;
+  padding-top: 0.2em !important;
+  padding-bottom: 0.28em !important;
+  margin-top: 1.1em;
+  border-bottom: 2px solid rgba(var(--ps-accent-rgb), 0.42);
+}
+
+/* H2：左侧主色竖条 + 柔和色底渐变带（与彩色表头风格呼应） */
+.markdown-preview-view:not(.myhome) h2,
+.markdown-rendered:not(.myhome) h2,
+.markdown-source-view.mod-cm6:not(.myhome) .HyperMD-header.HyperMD-header-2.cm-line {
+  color: var(--ps-h2-color);
+  font-weight: 700;
+  border-bottom: none !important;
+  border-left: 4px solid var(--ps-accent);
+  background: linear-gradient(
+    90deg,
+    var(--ps-h2-bg-start) 0%,
+    var(--ps-h2-bg-mid) 68%,
+    transparent 100%
+  );
+  border-radius: 2px var(--ps-radius-s) var(--ps-radius-s) 2px;
+  padding: 0.24em 0.68em !important;
+  margin-top: 1.15em !important;
+  margin-bottom: 0.6em !important;
+}
+
+/* 极简标题模式：移除 H2 渐变背景，仅保留左侧色条 */
+body.ps-heading-minimal .markdown-preview-view:not(.myhome) h2,
+body.ps-heading-minimal .markdown-rendered:not(.myhome) h2,
+body.ps-heading-minimal .markdown-source-view.mod-cm6:not(.myhome) .HyperMD-header.HyperMD-header-2.cm-line {
+  background: transparent;
+  padding: 0.08em 0.6em !important;
+}
+
+/* H3：左侧细色条 + 主色标题文字 */
+.markdown-preview-view:not(.myhome) h3,
+.markdown-rendered:not(.myhome) h3,
+.markdown-source-view.mod-cm6:not(.myhome) .HyperMD-header.HyperMD-header-3.cm-line {
+  color: var(--ps-h3-color);
+  font-weight: 600;
+  border-left: 3.5px solid rgba(var(--ps-accent-rgb), 0.62);
+  padding: 0.1em 0 0.1em 0.58em !important;
+  margin-top: 1em !important;
+  margin-bottom: 0.45em !important;
+  border-radius: 1px;
+}
+
+/* H4 / H5：温润辅助层级色 */
+.markdown-preview-view:not(.myhome) h4,
+.markdown-rendered:not(.myhome) h4,
+.markdown-source-view.mod-cm6:not(.myhome) .HyperMD-header.HyperMD-header-4.cm-line {
+  color: var(--ps-h4-color);
+  font-weight: 600;
+}
+
+.markdown-preview-view:not(.myhome) h5,
+.markdown-rendered:not(.myhome) h5,
+.markdown-source-view.mod-cm6:not(.myhome) .HyperMD-header.HyperMD-header-5.cm-line {
+  color: var(--ps-h5-color);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   4. Callout 卡片美化 (带色底标题栏 + 精致边框卡片)
+   ========================================================================== */
+
+.markdown-rendered .callout,
+.markdown-preview-view .callout,
+.markdown-source-view.mod-cm6 .cm-callout .callout {
+  padding: 0 !important;
+  margin: 16px 0;
+  border-radius: var(--ps-radius-m);
+  border: 1px solid rgba(var(--callout-color), 0.28);
+  border-left: 4px solid rgb(var(--callout-color));
+  background-color: var(--ps-callout-body-bg);
+  box-shadow: var(--ps-shadow-sm);
+  overflow: hidden;
+}
+
+.markdown-rendered .callout-title,
+.markdown-preview-view .callout-title,
+.markdown-source-view.mod-cm6 .cm-callout .callout-title {
+  padding: 10px 15px;
+  background-color: rgba(var(--callout-color), 0.13);
+  border-bottom: 1px solid rgba(var(--callout-color), 0.15);
+  font-weight: 600;
+  align-items: center;
+  gap: 8px;
+}
+
+.markdown-rendered .callout.is-collapsed .callout-title,
+.markdown-preview-view .callout.is-collapsed .callout-title,
+.markdown-source-view.mod-cm6 .cm-callout .callout.is-collapsed .callout-title {
+  border-bottom: none;
+}
+
+.markdown-rendered .callout-content,
+.markdown-preview-view .callout-content,
+.markdown-source-view.mod-cm6 .cm-callout .callout-content {
+  padding: 11px 16px;
+}
+
+.markdown-rendered .callout-content > :first-child,
+.markdown-preview-view .callout-content > :first-child,
+.markdown-source-view.mod-cm6 .cm-callout .callout-content > :first-child {
+  margin-top: 0;
+}
+
+.markdown-rendered .callout-content > :last-child,
+.markdown-preview-view .callout-content > :last-child,
+.markdown-source-view.mod-cm6 .cm-callout .callout-content > :last-child {
+  margin-bottom: 0;
+}
+
+/* ==========================================================================
+   5. 引用块美化 (Blockquotes — 柔和色底 + 主色左边框)
+   ========================================================================== */
+
+body .markdown-preview-view blockquote,
+body .markdown-rendered blockquote {
+  background-color: var(--ps-quote-bg) !important;
+  border: 1px solid var(--ps-quote-border-subtle);
+  border-left: 4px solid var(--ps-quote-accent) !important;
+  border-radius: 3px var(--ps-radius-m) var(--ps-radius-m) 3px;
+  padding: 11px 16px !important;
+  margin: 14px 0;
+  color: var(--ps-quote-text) !important;
+  font-style: normal !important;
+}
+
+body .markdown-preview-view blockquote > :first-child,
+body .markdown-rendered blockquote > :first-child {
+  margin-top: 0;
+}
+
+body .markdown-preview-view blockquote > :last-child,
+body .markdown-rendered blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+/* 嵌套引用区分层次 */
+body .markdown-preview-view blockquote blockquote,
+body .markdown-rendered blockquote blockquote {
+  margin: 10px 0 4px;
+  border-left-color: var(--ps-accent-2) !important;
+  background-color: rgba(var(--ps-accent-2-rgb), 0.06) !important;
+}
+
+/* 实时预览引用块统一视觉 */
+body .markdown-source-view.mod-cm6.is-live-preview .HyperMD-quote {
+  background-color: var(--ps-quote-bg) !important;
+  color: var(--ps-quote-text) !important;
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+  padding-right: 14px !important;
+  border-radius: 0 var(--ps-radius-s) var(--ps-radius-s) 0;
+}
+
+body:not(.default-font-color) .markdown-source-view.mod-cm6.is-live-preview span.cm-quote {
+  color: var(--ps-quote-text) !important;
+  font-style: normal !important;
+}
+
+body .markdown-source-view.mod-cm6.is-live-preview .HyperMD-quote:not(.cm-active)::before {
+  border-left: 3.5px solid var(--ps-quote-accent) !important;
+}
+
+/* ==========================================================================
+   6. 行内代码与代码块美化 (兼容 Code Styler 插件)
+   ========================================================================== */
+
+/* 行内代码：精致胶囊徽章感 */
+.markdown-rendered code:not(pre code),
+.markdown-preview-view code:not(pre code),
+.markdown-source-view.mod-cm6 .cm-inline-code:not(.cm-formatting) {
+  background-color: var(--ps-inline-code-bg) !important;
+  color: var(--ps-inline-code-text);
+  border: 1px solid var(--ps-inline-code-border);
+  border-radius: 5px;
+  padding: 0.08em 0.4em;
+  font-size: 0.88em;
+}
+
+/* 兼容 Code Styler 代码块外框质感 */
+.code-styler pre.code-styler-pre {
+  border: 1px solid var(--ps-border-subtle) !important;
+  border-radius: var(--ps-radius-m) !important;
+  box-shadow: var(--ps-shadow-sm);
+}
+
+.code-styler .code-styler-header-container {
+  background-color: rgba(var(--ps-accent-rgb), 0.10) !important;
+  border-bottom: 1px solid var(--ps-border-subtle) !important;
+}
+
+/* 标准代码块（未由 Code Styler 接管或普通语言块） */
+.markdown-preview-view pre:not(.frontmatter):not(.code-styler-pre),
+.markdown-rendered pre:not(.frontmatter):not(.code-styler-pre) {
+  border: 1px solid var(--ps-border-subtle);
+  border-radius: var(--ps-radius-m);
+  box-shadow: var(--ps-shadow-sm);
+  padding: 14px 16px;
+}
+
+/* ==========================================================================
+   7. 图表、图片、公式块与嵌入卡片 (Charts / Figures / Math / Embeds)
+   ========================================================================== */
+
+/* Mermaid 图表容器卡片化 */
+.markdown-rendered .mermaid,
+.markdown-preview-view .mermaid,
+.markdown-source-view.mod-cm6 .mermaid {
+  display: flex;
+  justify-content: center;
+  padding: 18px 16px;
+  margin: 16px 0;
+  background-color: var(--ps-surface-card);
+  border: 1px solid var(--ps-border-subtle);
+  border-top: 3px solid rgba(var(--ps-accent-rgb), 0.55);
+  border-radius: var(--ps-radius-m);
+  box-shadow: var(--ps-shadow-sm);
+  overflow-x: auto;
+}
+
+/* 内容区图片精致画框 */
+.markdown-rendered img:not(.emoji):not(.excalidraw-svg),
+.markdown-preview-view img:not(.emoji):not(.excalidraw-svg),
+.markdown-source-view.mod-cm6 .image-embed img {
+  border-radius: var(--ps-radius-m);
+  border: 1px solid var(--ps-border-subtle);
+  box-shadow: var(--ps-shadow-md);
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.markdown-rendered img:not(.emoji):not(.excalidraw-svg):hover,
+.markdown-preview-view img:not(.emoji):not(.excalidraw-svg):hover {
+  border-color: var(--ps-border-accent);
+}
+
+/* 独立 LaTeX 公式块卡片化（适合学术论文笔记） */
+body:not(.ps-math-no-card) .markdown-rendered .math-block,
+body:not(.ps-math-no-card) .markdown-preview-view .math-block,
+body:not(.ps-math-no-card) .markdown-source-view.mod-cm6 .cm-embed-block.math-block {
+  background-color: var(--ps-surface-subtle);
+  border: 1px solid var(--ps-border-subtle);
+  border-left: 3px solid rgba(var(--ps-accent-rgb), 0.5);
+  border-radius: var(--ps-radius-s);
+  padding: 10px 16px;
+  margin: 14px 0;
+  overflow-x: auto;
+}
+
+/* 内部笔记嵌入卡片 */
+.markdown-rendered .internal-embed.markdown-embed,
+.markdown-preview-view .internal-embed.markdown-embed {
+  padding: 12px 16px;
+  margin: 14px 0;
+  background-color: var(--ps-surface-card);
+  border: 1px solid var(--ps-border-subtle);
+  border-left: 4px solid var(--ps-accent);
+  border-radius: var(--ps-radius-m);
+  box-shadow: var(--ps-shadow-sm);
+}
+
+.markdown-rendered .markdown-embed-title,
+.markdown-preview-view .markdown-embed-title {
+  font-weight: 600;
+  color: var(--ps-accent);
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--ps-border-subtle);
+}
+
+/* ==========================================================================
+   8. 笔记属性面板 (Properties / Frontmatter)
+   ========================================================================== */
+
+.metadata-container {
+  background-color: var(--ps-surface-subtle);
+  border: 1px solid var(--ps-border-subtle);
+  border-radius: var(--ps-radius-m);
+  padding: 10px 14px;
+  margin-bottom: 18px;
+}
+
+.metadata-properties-heading {
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--ps-border-subtle);
+}
+
+/* ==========================================================================
+   9. 标签、高亮、链接、分割线与列表细节
+   ========================================================================== */
+
+/* 标签胶囊（阅读视图 + 实时预览） */
+.markdown-rendered a.tag,
+.markdown-preview-view a.tag {
+  background-color: rgba(var(--ps-accent-rgb), 0.11);
+  color: var(--ps-accent);
+  border: 1px solid rgba(var(--ps-accent-rgb), 0.24);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.85em;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.markdown-rendered a.tag:hover,
+.markdown-preview-view a.tag:hover {
+  background-color: rgba(var(--ps-accent-rgb), 0.20);
+  border-color: rgba(var(--ps-accent-rgb), 0.48);
+}
+
+.markdown-source-view.mod-cm6.is-live-preview .cm-hashtag {
+  background-color: rgba(var(--ps-accent-rgb), 0.11);
+  color: var(--ps-accent);
+  border-top: 1px solid rgba(var(--ps-accent-rgb), 0.24);
+  border-bottom: 1px solid rgba(var(--ps-accent-rgb), 0.24);
+  font-size: 0.88em;
+  font-weight: 500;
+}
+
+.markdown-source-view.mod-cm6.is-live-preview .cm-hashtag-begin {
+  border-left: 1px solid rgba(var(--ps-accent-rgb), 0.24);
+  border-top-left-radius: 999px;
+  border-bottom-left-radius: 999px;
+  padding: 1px 0 1px 8px;
+}
+
+.markdown-source-view.mod-cm6.is-live-preview .cm-hashtag-end {
+  border-right: 1px solid rgba(var(--ps-accent-rgb), 0.24);
+  border-top-right-radius: 999px;
+  border-bottom-right-radius: 999px;
+  padding: 1px 8px 1px 1px;
+}
+
+/* 文本高亮 ==highlight== */
+.markdown-preview-view mark,
+.markdown-rendered mark,
+.markdown-source-view.mod-cm6 span.cm-highlight {
+  background-color: var(--ps-mark-bg) !important;
+  color: var(--ps-mark-text);
+  border-bottom: 1.5px solid var(--ps-mark-border);
+  border-radius: 4px;
+  padding: 0.05em 0.28em;
+}
+
+/* 链接精致下划线 */
+.markdown-preview-view:not(.myhome) a:not(.tag),
+.markdown-rendered:not(.myhome) a:not(.tag),
+.markdown-source-view.mod-cm6:not(.myhome) .cm-hmd-internal-link,
+.markdown-source-view.mod-cm6:not(.myhome) .cm-link {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.25px;
+  transition: color 140ms ease, text-decoration-color 140ms ease;
+}
+
+/* 分割线：淡入淡出渐变 + 中心菱形点缀 */
+.markdown-preview-view hr,
+.markdown-rendered hr,
+.markdown-source-view.mod-cm6 .hr hr {
+  border: none !important;
+  height: 1.5px;
+  margin: 24px 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(var(--ps-accent-rgb), 0.38) 50%,
+    transparent 100%
+  );
+  position: relative;
+  overflow: visible;
+}
+
+.markdown-preview-view hr::after,
+.markdown-rendered hr::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  background-color: var(--ps-accent);
+  border-radius: 1.5px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  opacity: 0.8;
+}
+
+/* 普通笔记列表细节（避开 .myhome 看板卡片） */
+.markdown-preview-view:not(.myhome) ul > li::marker,
+.markdown-rendered:not(.myhome) ul > li::marker {
+  color: rgba(var(--ps-accent-rgb), 0.78);
+}
+
+.markdown-preview-view:not(.myhome) ol > li::marker,
+.markdown-rendered:not(.myhome) ol > li::marker {
+  color: var(--ps-accent);
+  font-weight: 600;
+}
+
+.markdown-preview-view:not(.myhome) .list-bullet::after,
+.markdown-source-view.mod-cm6:not(.myhome) .list-bullet::after {
+  background-color: rgba(var(--ps-accent-rgb), 0.78);
+}
+
+/* 键盘按键 <kbd> */
+.markdown-rendered kbd,
+.markdown-preview-view kbd {
+  background-color: var(--ps-surface-card);
+  border: 1px solid var(--ps-border-subtle);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-size: 0.85em;
+  font-family: var(--font-monospace);
+  box-shadow: 0 1px 0 var(--ps-border-subtle);
+}
+
+/* 减少动态效果偏好兼容 */
+@media (prefers-reduced-motion: reduce) {
+  .markdown-rendered tbody td,
+  .markdown-preview-view tbody td,
+  .markdown-rendered img,
+  .markdown-preview-view img,
+  .markdown-rendered a.tag,
+  .markdown-preview-view a.tag {
+    transition: none;
+  }
+}

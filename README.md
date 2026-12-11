@@ -12,7 +12,8 @@ A calm, clear Obsidian theme with a soft blue window frame and comfortable contr
 - **Comfortable reading** — dark text on an off-white page, a clear link color and generous line spacing.
 - **Familiar blue folders** — visible in the file explorer without installing an icon plugin.
 - **Everyday writing** — styled headings, lists, checkboxes, callouts, tables and code blocks.
-- **No plugin required** — install the theme files and select it in Obsidian.
+- **Clear content blocks** — tables with a tinted header row, striped rows and rounded borders; accented H1–H3 headings; tinted blockquotes, callout title bars, math blocks and embeds.
+- **No plugin required** — install the theme files and select it in Obsidian. With the optional [Style Settings](https://github.com/mgmeyers/obsidian-style-settings) plugin, open **Calm Sky 正文样式** to switch the accent palette (blue, teal, purple, amber, rose), use solid table headers, turn off stripes, or simplify headings.
 
 ![Reading, callouts and code](assets/reading.png)
 
@@ -61,7 +62,7 @@ The [example-vault](example-vault/) folder contains fictional sample notes used 
 
 ## Compatibility
 
-The light appearance is designed and verified on Obsidian desktop on macOS. The theme retains the upstream Minimal dark styles. Other platforms and mobile layouts have not yet been tested.
+The light appearance is designed and verified on Obsidian desktop on macOS. Dark mode uses the upstream Minimal dark styles, with matching content styling for tables, headings and quotes. Other platforms and mobile layouts have not yet been tested.
 
 ## Credits
 
